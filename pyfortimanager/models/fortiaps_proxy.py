@@ -1,14 +1,12 @@
-from pyfortimanager.core.fortimanager import FortiManager
+from __future__ import annotations
+
+from ..core.fortimanager import FortiManager
 
 
 class FortiAPs_Proxy(FortiManager):
-    """API class for proxy calls to FortiAPs. Send and receive API calls to/from an online FortiGate.
-    """
+    """API class for proxy calls to FortiAPs. Send and receive API calls to/from an online FortiGate."""
 
-    def __init__(self, **kwargs):
-        super(FortiAPs_Proxy, self).__init__(**kwargs)
-
-    def all(self, fortigate: str, adom: str = None, timeout: int = None):
+    def all(self, fortigate: str, adom: str | None = None, timeout: int | None = None):
         """Retrieves a list of managed FortiAPs on the FortiGate.
 
         Args:
@@ -22,20 +20,24 @@ class FortiAPs_Proxy(FortiManager):
 
         params = {
             "url": "/sys/proxy/json",
-            "data":
-                {
-                    "target": [
-                        f"/adom/{adom or self.api.adom}/device/{fortigate}"
-                    ],
-                    "action": "get",
-                    "timeout": timeout or self.api.proxy_timeout,
-                    "resource": "/api/v2/monitor/wifi/managed_ap"
-                }
+            "data": {
+                "target": [f"/adom/{adom or self.api.adom}/device/{fortigate}"],
+                "action": "get",
+                "timeout": timeout or self.api.proxy_timeout,
+                "resource": "/api/v2/monitor/wifi/managed_ap",
+            },
         }
 
         return self.post(method="exec", params=params)
 
-    def authorize(self, wtp_id: str, fortigate: str, vdom: str = "root", adom: str = None, timeout: int = None):
+    def authorize(
+        self,
+        wtp_id: str,
+        fortigate: str,
+        vdom: str = "root",
+        adom: str | None = None,
+        timeout: int | None = None,
+    ):
         """Authorizes a FortiAP on the FortiGate.
 
         Args:
@@ -49,27 +51,16 @@ class FortiAPs_Proxy(FortiManager):
             dict: JSON data.
         """
 
-        params = {
-            "url": "/sys/proxy/json",
-            "data":
-                {
-                    "target": [
-                        f"/adom/{adom or self.api.adom}/device/{fortigate}"
-                    ],
-                    "action": "post",
-                    "payload": {
-                        "vdom": vdom,
-                        "wtpname": wtp_id,
-                        "admin": "enable"
-                    },
-                    "timeout": timeout or self.api.proxy_timeout,
-                    "resource": "/api/v2/monitor/wifi/managed_ap/set_status"
-                }
-        }
+        return self._set_admin(wtp_id, fortigate, vdom, adom, timeout, admin="enable")
 
-        return self.post(method="exec", params=params)
-
-    def deauthorize(self, wtp_id: str, fortigate: str, vdom: str = "root", adom: str = None, timeout: int = None):
+    def deauthorize(
+        self,
+        wtp_id: str,
+        fortigate: str,
+        vdom: str = "root",
+        adom: str | None = None,
+        timeout: int | None = None,
+    ):
         """Deauthorizes a FortiAP on the FortiGate.
 
         Args:
@@ -83,27 +74,32 @@ class FortiAPs_Proxy(FortiManager):
             dict: JSON data.
         """
 
+        return self._set_admin(
+            wtp_id, fortigate, vdom, adom, timeout, admin="discovered"
+        )
+
+    def _set_admin(self, wtp_id, fortigate, vdom, adom, timeout, *, admin):
         params = {
             "url": "/sys/proxy/json",
-            "data":
-                {
-                    "target": [
-                        f"/adom/{adom or self.api.adom}/device/{fortigate}"
-                    ],
-                    "action": "post",
-                    "payload": {
-                        "vdom": vdom,
-                        "wtpname": wtp_id,
-                        "admin": "discovered"
-                    },
-                    "timeout": timeout or self.api.proxy_timeout,
-                    "resource": "/api/v2/monitor/wifi/managed_ap/set_status"
-                }
+            "data": {
+                "target": [f"/adom/{adom or self.api.adom}/device/{fortigate}"],
+                "action": "post",
+                "payload": {"vdom": vdom, "wtpname": wtp_id, "admin": admin},
+                "timeout": timeout or self.api.proxy_timeout,
+                "resource": "/api/v2/monitor/wifi/managed_ap/set_status",
+            },
         }
 
         return self.post(method="exec", params=params)
 
-    def restart(self, wtp_id: str, fortigate: str, vdom: str = "root", adom: str = None, timeout: int = None):
+    def restart(
+        self,
+        wtp_id: str,
+        fortigate: str,
+        vdom: str = "root",
+        adom: str | None = None,
+        timeout: int | None = None,
+    ):
         """Restarts a FortiAP.
 
         Args:
@@ -119,24 +115,27 @@ class FortiAPs_Proxy(FortiManager):
 
         params = {
             "url": "/sys/proxy/json",
-            "data":
-                {
-                    "target": [
-                        f"/adom/{adom or self.api.adom}/device/{fortigate}"
-                    ],
-                    "action": "post",
-                    "payload": {
-                        "vdom": vdom,
-                        "wtpname": wtp_id,
-                    },
-                    "timeout": timeout or self.api.proxy_timeout,
-                    "resource": "/api/v2/monitor/wifi/managed_ap/restart"
-                }
+            "data": {
+                "target": [f"/adom/{adom or self.api.adom}/device/{fortigate}"],
+                "action": "post",
+                "payload": {
+                    "vdom": vdom,
+                    "wtpname": wtp_id,
+                },
+                "timeout": timeout or self.api.proxy_timeout,
+                "resource": "/api/v2/monitor/wifi/managed_ap/restart",
+            },
         }
 
         return self.post(method="exec", params=params)
 
-    def clients(self, fortigate: str, vdom: str = "root", adom: str = None, timeout: int = None):
+    def clients(
+        self,
+        fortigate: str,
+        vdom: str = "root",
+        adom: str | None = None,
+        timeout: int | None = None,
+    ):
         """Retrieves a list of all connected Wi-Fi clients on the FortiGate.
 
         Args:
@@ -151,15 +150,12 @@ class FortiAPs_Proxy(FortiManager):
 
         params = {
             "url": "/sys/proxy/json",
-            "data":
-                {
-                    "target": [
-                        f"/adom/{adom or self.api.adom}/device/{fortigate}"
-                    ],
-                    "action": "get",
-                    "timeout": timeout or self.api.proxy_timeout,
-                    "resource": f"/api/v2/monitor/wifi/client?vdom={vdom}"
-                }
+            "data": {
+                "target": [f"/adom/{adom or self.api.adom}/device/{fortigate}"],
+                "action": "get",
+                "timeout": timeout or self.api.proxy_timeout,
+                "resource": f"/api/v2/monitor/wifi/client?vdom={vdom}",
+            },
         }
 
         return self.post(method="exec", params=params)

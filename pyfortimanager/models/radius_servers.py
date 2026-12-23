@@ -1,14 +1,12 @@
-from pyfortimanager.core.fortimanager import FortiManager
+from __future__ import annotations
+
+from ..core.fortimanager import FortiManager
 
 
 class RADIUS_Servers(FortiManager):
-    """API class for the RADIUS Servers in Policy & Objects.
-    """
+    """API class for the RADIUS Servers in Policy & Objects."""
 
-    def __init__(self, **kwargs):
-        super(RADIUS_Servers, self).__init__(**kwargs)
-
-    def all(self, name: str = None, adom: str = None):
+    def all(self, name: str | None = None, adom: str | None = None):
         """Retrieves all RADIUS servers or a single RADIUS server.
 
         Args:
@@ -24,11 +22,23 @@ class RADIUS_Servers(FortiManager):
         }
 
         if name:
-            params['url'] += f"/{name}"
+            params["url"] += f"/{name}"
 
         return self.post(method="get", params=params)
 
-    def add_member(self, fortigate: str, fortigate_source_ip: str, fortigate_nas_ip: str, radius_server: str, radius_server_ip: str, radius_secret: str, radius_secondary_server_ip: str = None, radius_secondary_secret: str = None, vdom: str = "root", adom: str = None):
+    def add_member(
+        self,
+        fortigate: str,
+        fortigate_source_ip: str,
+        fortigate_nas_ip: str,
+        radius_server: str,
+        radius_server_ip: str,
+        radius_secret: str,
+        radius_secondary_server_ip: str | None = None,
+        radius_secondary_secret: str | None = None,
+        vdom: str = "root",
+        adom: str | None = None,
+    ):
         """Adds a FortiGate as a member to a RADIUS server.
 
         Args:
@@ -50,29 +60,35 @@ class RADIUS_Servers(FortiManager):
         params = {
             "url": f"/pm/config/adom/{adom or self.api.adom}/obj/user/radius/{radius_server}/dynamic_mapping",
             "data": {
-                "_scope": [
-                    {
-                        "name": fortigate,
-                        "vdom": vdom
-                    }
-                ],
+                "_scope": [{"name": fortigate, "vdom": vdom}],
                 "server": radius_server_ip,
                 "secret": radius_secret,
                 "source-ip": fortigate_source_ip,
-                "nas-ip": fortigate_nas_ip
-            }
+                "nas-ip": fortigate_nas_ip,
+            },
         }
 
-        # Optional fields
         if radius_secondary_server_ip:
-            params['data']['secondary-server'] = radius_secondary_server_ip
+            params["data"]["secondary-server"] = radius_secondary_server_ip
 
         if radius_secondary_secret:
-            params['data']['secondary-secret'] = radius_secondary_secret
+            params["data"]["secondary-secret"] = radius_secondary_secret
 
         return self.post(method="add", params=params)
 
-    def update_member(self, radius_server: str, fortigate: str, vdom: str = "root", fortigate_source_ip: str = None, fortigate_nas_ip: str = None, radius_server_ip: str = None, radius_secret: str = None, radius_secondary_server_ip: str = None, radius_secondary_secret: str = None, adom: str = None):
+    def update_member(
+        self,
+        radius_server: str,
+        fortigate: str,
+        vdom: str = "root",
+        fortigate_source_ip: str | None = None,
+        fortigate_nas_ip: str | None = None,
+        radius_server_ip: str | None = None,
+        radius_secret: str | None = None,
+        radius_secondary_server_ip: str | None = None,
+        radius_secondary_secret: str | None = None,
+        adom: str | None = None,
+    ):
         """Updates a FortiGate member on the RADIUS server.
 
         Args:
@@ -93,33 +109,25 @@ class RADIUS_Servers(FortiManager):
 
         params = {
             "url": f"/pm/config/adom/{adom or self.api.adom}/obj/user/radius/{radius_server}/dynamic_mapping",
-            "data": {
-                "_scope": [
-                    {
-                        "name": fortigate,
-                        "vdom": vdom
-                    }
-                ]
-            }
+            "data": {"_scope": [{"name": fortigate, "vdom": vdom}]},
         }
 
-        # Optional fields
         if radius_server_ip:
-            params['data']['server'] = radius_server_ip
+            params["data"]["server"] = radius_server_ip
 
         if radius_secret:
-            params['data']['secret'] = radius_secret
+            params["data"]["secret"] = radius_secret
 
         if radius_secondary_server_ip:
-            params['data']['secondary-server'] = radius_secondary_server_ip
+            params["data"]["secondary-server"] = radius_secondary_server_ip
 
         if radius_secondary_secret:
-            params['data']['secondary-secret'] = radius_secondary_secret
+            params["data"]["secondary-secret"] = radius_secondary_secret
 
         if fortigate_source_ip:
-            params['data']['source-ip'] = fortigate_source_ip
+            params["data"]["source-ip"] = fortigate_source_ip
 
         if fortigate_nas_ip:
-            params['data']['nas-ip'] = fortigate_nas_ip
+            params["data"]["nas-ip"] = fortigate_nas_ip
 
         return self.post(method="update", params=params)

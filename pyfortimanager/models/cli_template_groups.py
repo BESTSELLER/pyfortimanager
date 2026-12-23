@@ -1,14 +1,12 @@
-from pyfortimanager.core.fortimanager import FortiManager
+from __future__ import annotations
+
+from ..core.fortimanager import FortiManager
 
 
 class CLI_Template_Groups(FortiManager):
-    """API class for CLI Template Groups in the Device Manager.
-    """
+    """API class for CLI Template Groups in the Device Manager."""
 
-    def __init__(self, **kwargs):
-        super(CLI_Template_Groups, self).__init__(**kwargs)
-
-    def all(self, name: str = None, adom: str = None):
+    def all(self, name: str | None = None, adom: str | None = None):
         """Retrieves all CLI template groups or a single CLI template group with members.
 
         Args:
@@ -21,18 +19,21 @@ class CLI_Template_Groups(FortiManager):
 
         params = {
             "url": f"/pm/config/adom/{adom or self.api.adom}/obj/cli/template-group",
-            "option": [
-                "scope member"
-            ]
+            "option": ["scope member"],
         }
 
-        # Retrieve a single CLI template group
         if name:
-            params['url'] += f"/{name}"
+            params["url"] += f"/{name}"
 
         return self.post(method="get", params=params)
 
-    def add(self, name: str, members: list = None, description: str = None, adom: str = None):
+    def add(
+        self,
+        name: str,
+        members: list | None = None,
+        description: str | None = None,
+        adom: str | None = None,
+    ):
         """Adds a CLI template group.
 
         Args:
@@ -47,16 +48,18 @@ class CLI_Template_Groups(FortiManager):
 
         params = {
             "url": f"/pm/config/adom/{adom or self.api.adom}/obj/cli/template-group",
-            "data": {
-                "name": name,
-                "member": members,
-                "description": description
-            }
+            "data": {"name": name, "member": members, "description": description},
         }
 
         return self.post(method="add", params=params)
 
-    def update(self, name: str, members: list = None, description: str = None, adom: str = None):
+    def update(
+        self,
+        name: str,
+        members: list | None = None,
+        description: str | None = None,
+        adom: str | None = None,
+    ):
         """Updates a CLI template group.
 
         Args:
@@ -71,21 +74,18 @@ class CLI_Template_Groups(FortiManager):
 
         params = {
             "url": f"/pm/config/adom/{adom or self.api.adom}/obj/cli/template-group",
-            "data": {
-                "name": name
-            }
+            "data": {"name": name},
         }
 
-        # Optional fields
         if members:
-            params['data']['member'] = members
+            params["data"]["member"] = members
 
         if description:
-            params['data']['description'] = description
+            params["data"]["description"] = description
 
         return self.post(method="update", params=params)
 
-    def delete(self, name: str, adom: str = None):
+    def delete(self, name: str, adom: str | None = None):
         """Deletes a CLI template group.
 
         Args:
@@ -99,16 +99,14 @@ class CLI_Template_Groups(FortiManager):
         params = {
             "url": f"/pm/config/adom/{adom or self.api.adom}/obj/cli/template-group",
             "confirm": 1,
-            "filter": [
-                "name",
-                "in",
-                name
-            ],
+            "filter": ["name", "in", name],
         }
 
         return self.post(method="delete", params=params)
 
-    def add_member(self, name: str, fortigate: str, vdom: str = "root", adom: str = None):
+    def add_member(
+        self, name: str, fortigate: str, vdom: str = "root", adom: str | None = None
+    ):
         """Adds a FortiGate as a member to a CLI template group.
 
         Args:
@@ -123,17 +121,14 @@ class CLI_Template_Groups(FortiManager):
 
         params = {
             "url": f"/pm/config/adom/{adom or self.api.adom}/obj/cli/template-group/{name}/scope member",
-            "data": [
-                {
-                    "name": fortigate,
-                    "vdom": vdom
-                }
-            ]
+            "data": [{"name": fortigate, "vdom": vdom}],
         }
 
         return self.post(method="add", params=params)
 
-    def remove_member(self, name: str, fortigate: str, vdom: str = "root", adom: str = None):
+    def remove_member(
+        self, name: str, fortigate: str, vdom: str = "root", adom: str | None = None
+    ):
         """Removes a FortiGate as a member from a CLI template group.
 
         Args:
@@ -148,12 +143,7 @@ class CLI_Template_Groups(FortiManager):
 
         params = {
             "url": f"/pm/config/adom/{adom or self.api.adom}/obj/cli/template-group/{name}/scope member",
-            "data": [
-                {
-                    "name": fortigate,
-                    "vdom": vdom
-                }
-            ]
+            "data": [{"name": fortigate, "vdom": vdom}],
         }
 
         return self.post(method="delete", params=params)

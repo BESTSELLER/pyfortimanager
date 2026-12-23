@@ -1,14 +1,12 @@
-from pyfortimanager.core.fortimanager import FortiManager
+from __future__ import annotations
+
+from ..core.fortimanager import FortiManager
 
 
 class Scripts(FortiManager):
-    """API class for Scripts in the Device Manager.
-    """
+    """API class for Scripts in the Device Manager."""
 
-    def __init__(self, **kwargs):
-        super(Scripts, self).__init__(**kwargs)
-
-    def all(self, name: str = None, adom: str = None):
+    def all(self, name: str | None = None, adom: str | None = None):
         """Retrieves a list of all scripts or a single script.
 
         Args:
@@ -19,17 +17,16 @@ class Scripts(FortiManager):
             dict: JSON data.
         """
 
-        params = {
-            "url": f"/dvmdb/adom/{adom or self.api.adom}/script"
-        }
+        params = {"url": f"/dvmdb/adom/{adom or self.api.adom}/script"}
 
-        # Retrieve a single script
         if name:
-            params['url'] += f"/{name}"
+            params["url"] += f"/{name}"
 
         return self.post(method="get", params=params)
 
-    def execute(self, name: str, fortigate: str, vdom: str = "root", adom: str = None):
+    def execute(
+        self, name: str, fortigate: str, vdom: str = "root", adom: str | None = None
+    ):
         """Executes a script on a FortiGate.
 
         Args:
@@ -47,13 +44,8 @@ class Scripts(FortiManager):
             "data": {
                 "adom": adom or self.api.adom,
                 "script": name,
-                "scope": [
-                    {
-                        "name": fortigate,
-                        "vdom": vdom
-                    }
-                ],
-            }
+                "scope": [{"name": fortigate, "vdom": vdom}],
+            },
         }
 
         return self.post(method="exec", params=params)
@@ -68,8 +60,6 @@ class Scripts(FortiManager):
             dict: JSON data.
         """
 
-        params = {
-            "url": f"/dvmdb/script/log/list/device/{fortigate}"
-        }
+        params = {"url": f"/dvmdb/script/log/list/device/{fortigate}"}
 
         return self.post(method="get", params=params)

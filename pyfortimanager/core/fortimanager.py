@@ -1,9 +1,10 @@
 import requests
 
+from .responses import FortiManagerError, first_result
 
-class FortiManager(object):
-    """API class for FortiManager login management and post requests.
-    """
+
+class FortiManager:
+    """API class for FortiManager login management and post requests."""
 
     def __init__(self, api, **kwargs):
         self.api = api
@@ -20,17 +21,24 @@ class FortiManager(object):
             dict: JSON data.
         """
 
-        headers = {
-            "Authorization": f"Bearer {self.api.token}"
-        }
+        headers = {"Authorization": f"Bearer {self.api.token}"}
 
-        data = {
-            "method": method,
-            "params": [params]
-        }
+        data = {"method": method, "params": [params]}
 
-        response = requests.post(url=self.base_url, json=data, verify=self.api.verify, headers=headers)
+        response = requests.post(
+            url=self.base_url,
+            json=data,
+            verify=self.api.verify,
+            headers=headers,
+            timeout=getattr(self.api, "proxy_timeout", 60),
+        )
 
-        # HTTP 200 OK
-        if response.status_code == 200:
-            return response.json()['result'][0]
+        if response.status_code != 200:
+            raise FortiManagerError(
+                f"FortiManager returned HTTP {response.status_code}."
+            )
+        try:
+            payload = response.json()
+        except ValueError as exc:
+            raise FortiManagerError("Invalid JSON from FortiManager.") from exc
+        return first_result(payload)

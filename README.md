@@ -10,6 +10,9 @@ To install run `pip install pyfortimanager`.
 
 Alternatively, you can clone the repo and run `python setup.py install`.
 
+Non-200 HTTP responses and malformed FortiManager responses raise
+`FortiManagerError`, a subclass of `requests.exceptions.RequestException`.
+
 ## Quick Start
 To begin, import pyfortimanager and instantiate the API.
 
@@ -82,6 +85,21 @@ fmg_custom_request = fortimanager.system.custom_request(
     method="get"
 )
 print(json.dumps(fmg_custom_request, indent=4))
+```
+
+### Read FortiGate IPsec interfaces
+The client can retrieve phase 1 and phase 2 IPsec interfaces from a FortiGate
+VDOM:
+
+```python
+phase1 = fortimanager.fortigates.ipsec_phase1_interfaces(
+    fortigate="FortiGate-VM64-1",
+    vdom="root",
+)
+phase2 = fortimanager.fortigates.ipsec_phase2_interfaces(
+    fortigate="FortiGate-VM64-1",
+    vdom="root",
+)
 ```
 
 ### Adding a FortiGate

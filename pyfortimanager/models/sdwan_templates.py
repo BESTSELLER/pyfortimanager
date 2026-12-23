@@ -1,14 +1,12 @@
-from pyfortimanager.core.fortimanager import FortiManager
+from __future__ import annotations
+
+from ..core.fortimanager import FortiManager
 
 
 class SDWAN_Templates(FortiManager):
-    """API class for SD-WAN Templates in the Device Manager.
-    """
+    """API class for SD-WAN Templates in the Device Manager."""
 
-    def __init__(self, **kwargs):
-        super(SDWAN_Templates, self).__init__(**kwargs)
-
-    def all(self, name: str = None, adom: str = None):
+    def all(self, name: str | None = None, adom: str | None = None):
         """Retrieves all SD-WAN templates or a single SD-WAN template with members.
 
         Args:
@@ -19,17 +17,14 @@ class SDWAN_Templates(FortiManager):
             dict: JSON data.
         """
 
-        params = {
-            "url": f"/pm/wanprof/adom/{adom or self.api.adom}"
-        }
+        params = {"url": f"/pm/wanprof/adom/{adom or self.api.adom}"}
 
-        # Retrieve a single SD-WAN template
         if name:
-            params['url'] += f"/{name}"
+            params["url"] += f"/{name}"
 
         return self.post(method="get", params=params)
 
-    def delete(self, name: str, adom: str = None):
+    def delete(self, name: str, adom: str | None = None):
         """Deletes a SD-WAN template.
 
         Args:
@@ -42,12 +37,14 @@ class SDWAN_Templates(FortiManager):
 
         params = {
             "url": f"/pm/wanprof/adom/{adom or self.api.adom}/{name}",
-            "confirm": 1
+            "confirm": 1,
         }
 
         return self.post(method="delete", params=params)
 
-    def add_member(self, name: str, fortigate: str, vdom: str = "root", adom: str = None):
+    def add_member(
+        self, name: str, fortigate: str, vdom: str = "root", adom: str | None = None
+    ):
         """Adds a FortiGate as a member to a SD-WAN template.
 
         Args:
@@ -62,17 +59,14 @@ class SDWAN_Templates(FortiManager):
 
         params = {
             "url": f"/pm/wanprof/adom/{adom or self.api.adom}/{name}/scope member",
-            "data": [
-                {
-                    "name": fortigate,
-                    "vdom": vdom
-                }
-            ]
+            "data": [{"name": fortigate, "vdom": vdom}],
         }
 
         return self.post(method="add", params=params)
 
-    def remove_member(self, name: str, fortigate: str, vdom: str = "root", adom: str = None):
+    def remove_member(
+        self, name: str, fortigate: str, vdom: str = "root", adom: str | None = None
+    ):
         """Removes a FortiGate as a member from a SD-WAN template.
 
         Args:
@@ -87,12 +81,7 @@ class SDWAN_Templates(FortiManager):
 
         params = {
             "url": f"/pm/wanprof/adom/{adom or self.api.adom}/{name}/scope member",
-            "data": [
-                {
-                    "name": fortigate,
-                    "vdom": vdom
-                }
-            ]
+            "data": [{"name": fortigate, "vdom": vdom}],
         }
 
         return self.post(method="delete", params=params)

@@ -1,14 +1,14 @@
-from pyfortimanager.core.fortimanager import FortiManager
+from __future__ import annotations
+
+from ..core.fortimanager import FortiManager
 
 
 class Install_Wizard(FortiManager):
-    """API class for the Install Wizard.
-    """
+    """API class for the Install Wizard."""
 
-    def __init__(self, **kwargs):
-        super(Install_Wizard, self).__init__(**kwargs)
-
-    def device_settings(self, fortigate: str, vdom: str = "root", adom: str = None):
+    def device_settings(
+        self, fortigate: str, vdom: str = "root", adom: str | None = None
+    ):
         """Installs the device settings on a FortiGate.
 
         Args:
@@ -24,18 +24,19 @@ class Install_Wizard(FortiManager):
             "url": "/securityconsole/install/device",
             "data": {
                 "adom": adom or self.api.adom,
-                "scope": [
-                    {
-                        "name": fortigate,
-                        "vdom": vdom
-                    }
-                ],
-            }
+                "scope": [{"name": fortigate, "vdom": vdom}],
+            },
         }
 
         return self.post(method="exec", params=params)
 
-    def policy_package(self, policy_package: str, fortigate: str, vdom: str = "root", adom: str = None):
+    def policy_package(
+        self,
+        policy_package: str,
+        fortigate: str,
+        vdom: str = "root",
+        adom: str | None = None,
+    ):
         """Installs a policy package on a FortiGate.
 
         Args:
@@ -54,13 +55,8 @@ class Install_Wizard(FortiManager):
                 "adom": adom or self.api.adom,
                 "flags": "nonblocking",
                 "pkg": policy_package,
-                "scope": [
-                    {
-                        "name": fortigate,
-                        "vdom": vdom
-                    }
-                ],
-            }
+                "scope": [{"name": fortigate, "vdom": vdom}],
+            },
         }
 
         return self.post(method="exec", params=params)

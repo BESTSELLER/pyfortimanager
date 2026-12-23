@@ -1,14 +1,12 @@
-from pyfortimanager.core.fortimanager import FortiManager
+from __future__ import annotations
+
+from ..core.fortimanager import FortiManager
 
 
 class ADOMs(FortiManager):
-    """API class for ADOM management.
-    """
+    """API class for ADOM management."""
 
-    def __init__(self, **kwargs):
-        super(ADOMs, self).__init__(**kwargs)
-
-    def all(self, name: str = None):
+    def all(self, name: str | None = None):
         """Retrieves all ADOMs or a single ADOM.
 
         Args:
@@ -18,13 +16,10 @@ class ADOMs(FortiManager):
             dict: JSON data.
         """
 
-        params = {
-            "url": "/dvmdb/adom"
-        }
+        params = {"url": "/dvmdb/adom"}
 
-        # Retrieve a specific ADOM
         if name:
-            params['url'] += f"/{name}"
+            params["url"] += f"/{name}"
 
         return self.post(method="get", params=params)
 
@@ -38,9 +33,7 @@ class ADOMs(FortiManager):
             dict: JSON data.
         """
 
-        params = {
-            "url": f"/dvmdb/adom/{name}/workspace/lock"
-        }
+        params = {"url": f"/dvmdb/adom/{name}/workspace/lock"}
 
         return self.post(method="exec", params=params)
 
@@ -54,9 +47,7 @@ class ADOMs(FortiManager):
             dict: JSON data.
         """
 
-        params = {
-            "url": f"/dvmdb/adom/{name}/workspace/unlock"
-        }
+        params = {"url": f"/dvmdb/adom/{name}/workspace/unlock"}
 
         return self.post(method="exec", params=params)
 
@@ -70,8 +61,6 @@ class ADOMs(FortiManager):
             dict: JSON data.
         """
 
-        params = {
-            "url": f"/dvmdb/adom/{name}/workspace/commit"
-        }
+        params = {"url": f"/dvmdb/adom/{name}/workspace/commit"}
 
         return self.post(method="exec", params=params)

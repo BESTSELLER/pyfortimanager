@@ -1,14 +1,42 @@
-from pyfortimanager.core.fortimanager import FortiManager
+from __future__ import annotations
+
+from ..core.fortimanager import FortiManager
+
+
+def _new_ap(name, wtp_id, wtp_profile, prefer_img_ver, description, *, model):
+    data = {"name": name, "wtp-id": wtp_id}
+    if model:
+        data["_is-model"] = 1
+    if wtp_profile:
+        data["wtp-profile"] = wtp_profile
+    if prefer_img_ver:
+        data["_prefer-img-ver"] = prefer_img_ver
+    if description:
+        data["location"] = description
+    return data
+
+
+def _ap_changes(wtp_id, name, wtp_profile, description):
+    data = {"wtp-id": wtp_id}
+    if name:
+        data["name"] = name
+    if wtp_profile:
+        data["wtp-profile"] = wtp_profile
+    if description:
+        data["location"] = description
+    return data
 
 
 class FortiAPs(FortiManager):
-    """API class for FortiAPs.
-    """
+    """API class for FortiAPs."""
 
-    def __init__(self, **kwargs):
-        super(FortiAPs, self).__init__(**kwargs)
-
-    def all(self, fortigate: str = None, vdom: str = "root", wtp_id: str = None, adom: str = None):
+    def all(
+        self,
+        fortigate: str | None = None,
+        vdom: str = "root",
+        wtp_id: str | None = None,
+        adom: str | None = None,
+    ):
         """Retrieves all FortiAPs or a single FortiAP from a FortiGate.
 
         Args:
@@ -21,27 +49,18 @@ class FortiAPs(FortiManager):
             dict: JSON data.
         """
 
-        params = {
-            "url": f"/pm/config/adom/{adom or self.api.adom}/obj/wireless-controller/wtp",
-            "scope member": [
-                {
-                    "name": "All_FortiGate"
-                }
-            ]
-        }
-
-        # Optional fields
+        url = f"/pm/config/adom/{adom or self.api.adom}/obj/wireless-controller/wtp"
+        scope = {"name": "All_FortiGate"}
         if fortigate:
-            params['scope member'][0]['name'] = fortigate
-            params['scope member'][0]['vdom'] = vdom
-
-            # To use wtp_id, we must provide fortigate aswell.
+            scope = {"name": fortigate, "vdom": vdom}
             if wtp_id:
-                params['url'] += f"/{wtp_id}"
+                url += f"/{wtp_id}"
 
-        return self.post(method="get", params=params)
+        return self.post(method="get", params={"url": url, "scope member": [scope]})
 
-    def all_with_hostname(self, fortigate: str, vdom: str = "root", wtp_id: str = None):
+    def all_with_hostname(
+        self, fortigate: str, vdom: str = "root", wtp_id: str | None = None
+    ):
         """
         Retrieves FortiAPs directly from the FortiGate device config.
         This includes real hostname (AP name field).
@@ -57,22 +76,27 @@ class FortiAPs(FortiManager):
         if not fortigate:
             raise ValueError("Fortigate name is required.")
 
-        # Base URL
         url = f"/pm/config/device/{fortigate}/vdom/{vdom}/wireless-controller/wtp"
 
-        # Append specific AP if needed
         if wtp_id:
             url += f"/{wtp_id}"
 
         return self.post(method="get", params={"url": url})
 
-    def upgrade(self, fortigate: str, wtp_id: str, image: str):
+    def upgrade(
+        self,
+        fortigate: str,
+        wtp_id: str,
+        image: str,
+        adom: str | None = None,
+    ):
         """Updates the firmware of a specific FortiAP.
 
         Args:
             fortigate (str): Name of the FortiGate.
             wtp_id (str): Serial number of the FortiAP.
             image (str): Support version with a build number. e.g., 6.4.12-b2060.
+            adom (str, optional): ADOM containing the FortiGate. Defaults to the client ADOM.
 
         Returns:
             dict: JSON data.
@@ -81,25 +105,18 @@ class FortiAPs(FortiManager):
         params = {
             "url": "/um/image/upgrade/ext",
             "data": {
+                "adom": adom or self.api.adom,
                 "create_task": "enable",
                 "devices": [
-                    {
-                        "controllers": [
-                            {
-                                "id": wtp_id,
-                                "image": image
-                            }
-                        ],
-                        "name": fortigate
-                    }
+                    {"controllers": [{"id": wtp_id, "image": image}], "name": fortigate}
                 ],
-                "flags": 0
-            }
+                "flags": 0,
+            },
         }
 
         return self.post(method="exec", params=params)
 
-    def refresh(self, fortigates: list, adom: str = None):
+    def refresh(self, fortigates: list, adom: str | None = None):
         """Refreshes all FortiAPs from one or more FortiGates.
 
         Args:
@@ -117,13 +134,13 @@ class FortiAPs(FortiManager):
                 "ctype": 1,
                 "device": fortigates,
                 "options": 3,
-                "resync": 1
-            }
+                "resync": 1,
+            },
         }
 
         return self.post(method="exec", params=params)
 
-    def profiles(self, name: str = None, adom: str = None):
+    def profiles(self, name: str | None = None, adom: str | None = None):
         """Retrieves a list of all AP profiles or a single AP profile.
 
         Args:
@@ -139,11 +156,21 @@ class FortiAPs(FortiManager):
         }
 
         if name:
-            params['url'] += f"/{name}"
+            params["url"] += f"/{name}"
 
         return self.post(method="get", params=params)
 
-    def add_to_adom(self, name: str, wtp_id: str, fortigate: str, vdom: str = "root", wtp_profile: str = None, prefer_img_ver: str = None, description: str = None, adom: str = None):
+    def add_to_adom(
+        self,
+        name: str,
+        wtp_id: str,
+        fortigate: str,
+        vdom: str = "root",
+        wtp_profile: str | None = None,
+        prefer_img_ver: str | None = None,
+        description: str | None = None,
+        adom: str | None = None,
+    ):
         """Adds a new FortiAP as a model device in the FortiAP Manager (ADOM).
 
         Args:
@@ -162,32 +189,24 @@ class FortiAPs(FortiManager):
 
         params = {
             "url": f"/pm/config/adom/{adom or self.api.adom}/obj/wireless-controller/wtp",
-            "data": {
-                "name": name,
-                "wtp-id": wtp_id,
-                "_is-model": 1,
-            },
-            "scope member": [
-                {
-                    "name": fortigate,
-                    "vdom": vdom
-                }
-            ]
+            "data": _new_ap(
+                name, wtp_id, wtp_profile, prefer_img_ver, description, model=True
+            ),
+            "scope member": [{"name": fortigate, "vdom": vdom}],
         }
-
-        # Optional fields
-        if wtp_profile:
-            params['data']['wtp-profile'] = wtp_profile
-
-        if prefer_img_ver:
-            params['data']['_prefer-img-ver'] = prefer_img_ver
-
-        if description:
-            params['data']['location'] = description
 
         return self.post(method="add", params=params)
 
-    def add_to_fortigate(self, name: str, wtp_id: str, fortigate: str, vdom: str = "root", wtp_profile: str = None, prefer_img_ver: str = None, description: str = None):
+    def add_to_fortigate(
+        self,
+        name: str,
+        wtp_id: str,
+        fortigate: str,
+        vdom: str = "root",
+        wtp_profile: str | None = None,
+        prefer_img_ver: str | None = None,
+        description: str | None = None,
+    ):
         """Adds a new FortiAP as a model device on the FortiGate in the FortiAP Manager.
 
         Args:
@@ -205,25 +224,23 @@ class FortiAPs(FortiManager):
 
         params = {
             "url": f"/pm/config/device/{fortigate}/vdom/{vdom}/wireless-controller/wtp",
-            "data": {
-                "name": name,
-                "wtp-id": wtp_id
-            }
+            "data": _new_ap(
+                name, wtp_id, wtp_profile, prefer_img_ver, description, model=False
+            ),
         }
-
-        # Optional fields
-        if wtp_profile:
-            params['data']['wtp-profile'] = wtp_profile
-
-        if prefer_img_ver:
-            params['data']['_prefer-img-ver'] = prefer_img_ver
-
-        if description:
-            params['data']['location'] = description
 
         return self.post(method="add", params=params)
 
-    def update_in_adom(self, wtp_id: str, fortigate: str, vdom: str = "root", name: str = None, wtp_profile: str = None, description: str = None, adom: str = None):
+    def update_in_adom(
+        self,
+        wtp_id: str,
+        fortigate: str,
+        vdom: str = "root",
+        name: str | None = None,
+        wtp_profile: str | None = None,
+        description: str | None = None,
+        adom: str | None = None,
+    ):
         """Updates a FortiAP in the FortiAP Manager (ADOM).
 
         Args:
@@ -241,30 +258,21 @@ class FortiAPs(FortiManager):
 
         params = {
             "url": f"/pm/config/adom/{adom or self.api.adom}/obj/wireless-controller/wtp/{wtp_id}",
-            "data": {
-                "wtp-id": wtp_id
-            },
-            "scope member": [
-                {
-                    "name": fortigate,
-                    "vdom": vdom
-                }
-            ]
+            "data": _ap_changes(wtp_id, name, wtp_profile, description),
+            "scope member": [{"name": fortigate, "vdom": vdom}],
         }
-
-        # Optional fields
-        if name:
-            params['data']['name'] = name
-
-        if wtp_profile:
-            params['data']['wtp-profile'] = wtp_profile
-
-        if description:
-            params['data']['location'] = description
 
         return self.post(method="update", params=params)
 
-    def update_on_fortigate(self, wtp_id: str, fortigate: str, vdom: str = "root", name: str = None, wtp_profile: str = None, description: str = None):
+    def update_on_fortigate(
+        self,
+        wtp_id: str,
+        fortigate: str,
+        vdom: str = "root",
+        name: str | None = None,
+        wtp_profile: str | None = None,
+        description: str | None = None,
+    ):
         """Updates a FortiAP on the FortiGate in the FortiAP Manager.
 
         Args:
@@ -281,29 +289,15 @@ class FortiAPs(FortiManager):
 
         params = {
             "url": f"/pm/config/device/{fortigate}/vdom/{vdom}/wireless-controller/wtp",
-            "data": {
-                "wtp-id": wtp_id
-            },
-            "filter": [
-                "wtp-id",
-                "==",
-                wtp_id
-            ]
+            "data": _ap_changes(wtp_id, name, wtp_profile, description),
+            "filter": ["wtp-id", "==", wtp_id],
         }
-
-        # Optional fields
-        if name:
-            params['data']['name'] = name
-
-        if wtp_profile:
-            params['data']['wtp-profile'] = wtp_profile
-
-        if description:
-            params['data']['location'] = description
 
         return self.post(method="update", params=params)
 
-    def delete_in_adom(self, wtp_id: str, fortigate: str, vdom: str = "root", adom: str = None):
+    def delete_in_adom(
+        self, wtp_id: str, fortigate: str, vdom: str = "root", adom: str | None = None
+    ):
         """Deletes a FortiAP in the FortiAP Manager (ADOM).
 
         Args:
@@ -318,12 +312,7 @@ class FortiAPs(FortiManager):
 
         params = {
             "url": f"/pm/config/adom/{adom or self.api.adom}/obj/wireless-controller/wtp/{wtp_id}",
-            "scope member": [
-                {
-                    "name": fortigate,
-                    "vdom": vdom
-                }
-            ],
+            "scope member": [{"name": fortigate, "vdom": vdom}],
         }
 
         return self.post(method="delete", params=params)
@@ -346,31 +335,28 @@ class FortiAPs(FortiManager):
 
         return self.post(method="delete", params=params)
 
-    def check_status(self, wtp_id: str, fortigate: str, vdom: str = "root", adom: str = None) -> bool:
+    def check_status(
+        self, wtp_id: str, fortigate: str, vdom: str = "root", adom: str | None = None
+    ) -> bool:
         """Checks if a FortiAP is online.
-    
+
         Args:
             wtp_id (str): Serial number or MAC address of the FortiAP.
             fortigate (str): Name of the FortiGate managing the FortiAP.
             vdom (str): Virtual domain name. Defaults to "root".
             adom (str): Name of the ADOM. Defaults to the ADOM set in the API instance.
-    
+
         Returns:
             bool: True if the FortiAP is online, False otherwise.
         """
-    
+
         params = {
             "url": f"/pm/config/adom/{adom or self.api.adom}/obj/wireless-controller/wtp",
-            "scope member": [
-                {
-                    "name": fortigate,
-                    "vdom": vdom
-                }
-            ],
+            "scope member": [{"name": fortigate, "vdom": vdom}],
         }
-    
+
         response = self.post(method="get", params=params)
-    
+
         for ap in response["data"]:
             if ap["wtp-id"] == wtp_id:
                 return ap["_conn-state"] == 2
