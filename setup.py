@@ -7,7 +7,7 @@ long_description = (this_directory / "README.md").read_text()
 
 setup(
     name="pyfortimanager",
-    version="2.3.2",
+    version="2.4.0",
     description="Python API client library for Fortinet's FortiManager.",
     long_description=long_description,
     long_description_content_type="text/markdown",
@@ -17,7 +17,8 @@ setup(
     url="https://github.com/BESTSELLER/pyfortimanager",
     python_requires=">=3.8, <4",
     install_requires=[
-        "requests>=2.20.0,<3.0"
+        "requests>=2.20.0,<3.0",
+        "pydantic>=2,<3",
     ],
     zip_safe=False,
     keywords=[

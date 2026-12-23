@@ -1,14 +1,12 @@
-from pyfortimanager.core.fortimanager import FortiManager
+from __future__ import annotations
+
+from ..core.fortimanager import FortiManager
 
 
 class MetadataVariables(FortiManager):
-    """API class for Metadata Variables in Policy & Objects.
-    """
+    """API class for Metadata Variables in Policy & Objects."""
 
-    def __init__(self, **kwargs):
-        super(MetadataVariables, self).__init__(**kwargs)
-
-    def all(self, name: str = None, adom: str = None):
+    def all(self, name: str | None = None, adom: str | None = None):
         """Retrieves all metadata variables or a single metadata variable with members.
 
         Args:
@@ -21,18 +19,22 @@ class MetadataVariables(FortiManager):
 
         params = {
             "url": f"/pm/config/adom/{adom or self.api.adom}/obj/fmg/variable",
-            "option": [
-                "scope member"
-            ]
+            "option": ["scope member"],
         }
 
-        # Retrieve a single variable
         if name:
-            params['url'] += f"/{name}"
+            params["url"] += f"/{name}"
 
         return self.post(method="get", params=params)
 
-    def add(self, name: str, description: str = None, default_value: str = None, revision_note: str = None, adom: str = None):
+    def add(
+        self,
+        name: str,
+        description: str | None = None,
+        default_value: str | None = None,
+        revision_note: str | None = None,
+        adom: str | None = None,
+    ):
         """Adds a new metadata variable.
 
         Args:
@@ -48,24 +50,29 @@ class MetadataVariables(FortiManager):
 
         params = {
             "url": f"/pm/config/adom/{adom or self.api.adom}/obj/fmg/variable",
-            "data": {
-                "name": name
-            }
+            "data": {"name": name},
         }
 
-        # Optional fields
         if default_value:
-            params['data']['value'] = default_value
+            params["data"]["value"] = default_value
 
         if description:
-            params['data']['description'] = description
+            params["data"]["description"] = description
 
         if revision_note:
-            params['revision note'] = revision_note
+            params["revision note"] = revision_note
 
         return self.post(method="add", params=params)
 
-    def update(self, name: str, rename: str = None, description: str = None, default_value: str = None, revision_note: str = None, adom: str = None):
+    def update(
+        self,
+        name: str,
+        rename: str | None = None,
+        description: str | None = None,
+        default_value: str | None = None,
+        revision_note: str | None = None,
+        adom: str | None = None,
+    ):
         """Updates a metadata variable.
 
         Args:
@@ -82,25 +89,24 @@ class MetadataVariables(FortiManager):
 
         params = {
             "url": f"/pm/config/adom/{adom or self.api.adom}/obj/fmg/variable/{name}",
-            "data": {}
+            "data": {},
         }
 
-        # Optional fields
         if rename:
-            params['data']['name'] = rename
+            params["data"]["name"] = rename
 
         if description:
-            params['data']['description'] = description
+            params["data"]["description"] = description
 
         if default_value:
-            params['data']['value'] = default_value
+            params["data"]["value"] = default_value
 
         if revision_note:
-            params['revision note'] = revision_note
+            params["revision note"] = revision_note
 
         return self.post(method="update", params=params)
 
-    def delete(self, name: str, adom: str = None):
+    def delete(self, name: str, adom: str | None = None):
         """Deletes a metadata variable.
 
         Args:
@@ -113,12 +119,18 @@ class MetadataVariables(FortiManager):
 
         params = {
             "url": f"/pm/config/adom/{adom or self.api.adom}/obj/fmg/variable/{name}"
-
         }
 
         return self.post(method="delete", params=params)
 
-    def add_member(self, variable: str, value: str, fortigate: str, vdom: str = "global", adom: str = None):
+    def add_member(
+        self,
+        variable: str,
+        value: str,
+        fortigate: str,
+        vdom: str = "global",
+        adom: str | None = None,
+    ):
         """Adds a FortiGate as a member to a metadata variable.
 
         Args:
@@ -134,18 +146,19 @@ class MetadataVariables(FortiManager):
 
         params = {
             "url": f"/pm/config/adom/{adom or self.api.adom}/obj/fmg/variable/{variable}/dynamic_mapping",
-            "data": {
-                "_scope": {
-                    "name": fortigate,
-                    "vdom": vdom
-                },
-                "value": value
-            }
+            "data": {"_scope": {"name": fortigate, "vdom": vdom}, "value": value},
         }
 
         return self.post(method="add", params=params)
 
-    def update_member(self, variable: str, value: str, fortigate: str, vdom: str = "global", adom: str = None):
+    def update_member(
+        self,
+        variable: str,
+        value: str,
+        fortigate: str,
+        vdom: str = "global",
+        adom: str | None = None,
+    ):
         """Updates a FortiGate member and its metadata variable.
 
         Args:
@@ -161,18 +174,18 @@ class MetadataVariables(FortiManager):
 
         params = {
             "url": f"/pm/config/adom/{adom or self.api.adom}/obj/fmg/variable/{variable}/dynamic_mapping",
-            "data": {
-                "_scope": {
-                    "name": fortigate,
-                    "vdom": vdom
-                },
-                "value": value
-            }
+            "data": {"_scope": {"name": fortigate, "vdom": vdom}, "value": value},
         }
 
         return self.post(method="update", params=params)
 
-    def remove_member(self, variable: str, fortigate: str, vdom: str = "global", adom: str = None):
+    def remove_member(
+        self,
+        variable: str,
+        fortigate: str,
+        vdom: str = "global",
+        adom: str | None = None,
+    ):
         """Updates a FortiGate member and its metadata variable.
 
         Args:

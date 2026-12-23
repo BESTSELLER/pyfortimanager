@@ -1,14 +1,12 @@
-from pyfortimanager.core.fortimanager import FortiManager
+from __future__ import annotations
+
+from ..core.fortimanager import FortiManager
 
 
 class Policy_Packages(FortiManager):
-    """API class for Policy Packages in Policy & Objects.
-    """
+    """API class for Policy Packages in Policy & Objects."""
 
-    def __init__(self, **kwargs):
-        super(Policy_Packages, self).__init__(**kwargs)
-
-    def all(self, name: str = None, adom: str = None):
+    def all(self, name: str | None = None, adom: str | None = None):
         """Retrieves all policy packages or a single policy package with members.
 
         Args:
@@ -19,17 +17,22 @@ class Policy_Packages(FortiManager):
             dict: JSON data.
         """
 
-        params = {
-            "url": f"/pm/pkg/adom/{adom or self.api.adom}"
-        }
+        params = {"url": f"/pm/pkg/adom/{adom or self.api.adom}"}
 
-        # Retrieve a single policy package
         if name:
-            params['url'] += f"/{name}"
+            params["url"] += f"/{name}"
 
         return self.post(method="get", params=params)
 
-    def add(self, name: str, ngfw_mode: int = 0, central_nat: int = 0, policy_offload_level: int = 0, subfolder: str = None, adom: str = None):
+    def add(
+        self,
+        name: str,
+        ngfw_mode: int = 0,
+        central_nat: int = 0,
+        policy_offload_level: int = 0,
+        subfolder: str | None = None,
+        adom: str | None = None,
+    ):
         """Adds a new policy package.
 
         Args:
@@ -44,46 +47,32 @@ class Policy_Packages(FortiManager):
             dict: JSON data.
         """
 
-        if subfolder:
-            params = {
-                "url": f"/pm/pkg/adom/{adom or self.api.adom}",
-                "data": [
-                    {
-                        "name": subfolder,
-                        "type": "folder",
-                        "subobj": [
-                            {
-                                "name": name,
-                                "type": "pkg",
-                                "package settings": {
-                                    "ngfw-mode": ngfw_mode,
-                                    "central-nat": central_nat,
-                                    "policy-offload-level": policy_offload_level
-                                }
-                            }
-                        ]
-                    }
-                ]
-            }
-        else:
-            params = {
-                "url": f"/pm/pkg/adom/{adom or self.api.adom}",
-                "data": [
-                    {
-                        "name": name,
-                        "type": "pkg",
-                        "package settings": {
-                            "ngfw-mode": ngfw_mode,
-                            "central-nat": central_nat,
-                            "policy-offload-level": policy_offload_level
-                        }
-                    }
-                ]
-            }
+        package = {
+            "name": name,
+            "type": "pkg",
+            "package settings": {
+                "ngfw-mode": ngfw_mode,
+                "central-nat": central_nat,
+                "policy-offload-level": policy_offload_level,
+            },
+        }
+        return self._set_package_entry(package, subfolder, adom)
 
+    def _set_package_entry(self, entry: dict, subfolder: str | None, adom: str | None):
+        if subfolder:
+            entry = {"name": subfolder, "type": "folder", "subobj": [entry]}
+        params = {"url": f"/pm/pkg/adom/{adom or self.api.adom}", "data": [entry]}
         return self.post(method="set", params=params)
 
-    def update(self, name: str, ngfw_mode: int, central_nat: int, policy_offload_level: int, rename: str = None, adom: str = None):
+    def update(
+        self,
+        name: str,
+        ngfw_mode: int,
+        central_nat: int,
+        policy_offload_level: int,
+        rename: str | None = None,
+        adom: str | None = None,
+    ):
         """Updates a policy package.
 
         Args:
@@ -105,14 +94,14 @@ class Policy_Packages(FortiManager):
                 "package settings": {
                     "ngfw-mode": ngfw_mode,
                     "central-nat": central_nat,
-                    "policy-offload-level": policy_offload_level
-                }
-            }
+                    "policy-offload-level": policy_offload_level,
+                },
+            },
         }
 
         return self.post(method="update", params=params)
 
-    def delete(self, name: str, adom: str = None):
+    def delete(self, name: str, adom: str | None = None):
         """Delete a policy package or folder.
 
         Args:
@@ -123,13 +112,17 @@ class Policy_Packages(FortiManager):
             dict: JSON data.
         """
 
-        params = {
-            "url": f"/pm/pkg/adom/{adom or self.api.adom}/{name}"
-        }
+        params = {"url": f"/pm/pkg/adom/{adom or self.api.adom}/{name}"}
 
         return self.post(method="delete", params=params)
 
-    def clone(self, clone: str, name: str, subfolder: str = None, adom: str = None):
+    def clone(
+        self,
+        clone: str,
+        name: str,
+        subfolder: str | None = None,
+        adom: str | None = None,
+    ):
         """Clones a policy package.
 
         Args:
@@ -144,20 +137,21 @@ class Policy_Packages(FortiManager):
 
         params = {
             "url": "/securityconsole/package/clone",
-            "data": {
-                "adom": adom or self.api.adom,
-                "dst_name": name,
-                "pkg": clone
-            }
+            "data": {"adom": adom or self.api.adom, "dst_name": name, "pkg": clone},
         }
 
-        # Optional fields
         if subfolder:
-            params['data']['dst_parent'] = subfolder
+            params["data"]["dst_parent"] = subfolder
 
         return self.post(method="exec", params=params)
 
-    def move(self, name: str, rename: str = None, folder: str = None, adom: str = None):
+    def move(
+        self,
+        name: str,
+        rename: str | None = None,
+        folder: str | None = None,
+        adom: str | None = None,
+    ):
         """Moves a policy package to another folder.
 
         Args:
@@ -177,12 +171,18 @@ class Policy_Packages(FortiManager):
                 "pkg": name,
                 "dst_name": rename or name,
                 "dst_parent": folder,
-            }
+            },
         }
 
         return self.post(method="exec", params=params)
 
-    def add_folder(self, name: str, policy_offload_level: int = 0, subfolder: str = None, adom: str = None):
+    def add_folder(
+        self,
+        name: str,
+        policy_offload_level: int = 0,
+        subfolder: str | None = None,
+        adom: str | None = None,
+    ):
         """Adds a new folder.
 
         Args:
@@ -195,42 +195,20 @@ class Policy_Packages(FortiManager):
             dict: JSON data.
         """
 
-        if subfolder:
-            params = {
-                "url": f"/pm/pkg/adom/{adom or self.api.adom}",
-                "data": [
-                    {
-                        "name": subfolder,
-                        "type": "folder",
-                        "subobj": [
-                            {
-                                "name": name,
-                                "type": "folder",
-                                "package settings": {
-                                    "policy-offload-level": policy_offload_level
-                                }
-                            }
-                        ]
-                    }
-                ]
-            }
-        else:
-            params = {
-                "url": f"/pm/pkg/adom/{adom or self.api.adom}",
-                "data": [
-                    {
-                        "name": name,
-                        "type": "folder",
-                        "package settings": {
-                            "policy-offload-level": policy_offload_level
-                        }
-                    }
-                ]
-            }
+        folder = {
+            "name": name,
+            "type": "folder",
+            "package settings": {"policy-offload-level": policy_offload_level},
+        }
+        return self._set_package_entry(folder, subfolder, adom)
 
-        return self.post(method="set", params=params)
-
-    def update_folder(self, name: str, policy_offload_level: int, rename: str = None, adom: str = None):
+    def update_folder(
+        self,
+        name: str,
+        policy_offload_level: int,
+        rename: str | None = None,
+        adom: str | None = None,
+    ):
         """Updates a folder.
 
         Args:
@@ -247,15 +225,15 @@ class Policy_Packages(FortiManager):
             "url": f"/pm/pkg/adom/{adom or self.api.adom}/{name}",
             "data": {
                 "name": rename or name,
-                "package settings": {
-                    "policy-offload-level": policy_offload_level
-                }
-            }
+                "package settings": {"policy-offload-level": policy_offload_level},
+            },
         }
 
         return self.post(method="update", params=params)
 
-    def add_member(self, name: str, fortigate: str, vdom: str = "root", adom: str = None):
+    def add_member(
+        self, name: str, fortigate: str, vdom: str = "root", adom: str | None = None
+    ):
         """Adds a FortiGate as a member to a policy package.
 
         Args:
@@ -270,17 +248,14 @@ class Policy_Packages(FortiManager):
 
         params = {
             "url": f"/pm/pkg/adom/{adom or self.api.adom}/{name}/scope member",
-            "data": [
-                {
-                    "name": fortigate,
-                    "vdom": vdom
-                }
-            ]
+            "data": [{"name": fortigate, "vdom": vdom}],
         }
 
         return self.post(method="add", params=params)
 
-    def remove_member(self, name: str, fortigate: str, vdom: str = "root", adom: str = None):
+    def remove_member(
+        self, name: str, fortigate: str, vdom: str = "root", adom: str | None = None
+    ):
         """Removes a FortiGate as a member from a policy package.
 
         Args:
@@ -295,17 +270,12 @@ class Policy_Packages(FortiManager):
 
         params = {
             "url": f"/pm/pkg/adom/{adom or self.api.adom}/{name}/scope member",
-            "data": [
-                {
-                    "name": fortigate,
-                    "vdom": vdom
-                }
-            ]
+            "data": [{"name": fortigate, "vdom": vdom}],
         }
 
         return self.post(method="delete", params=params)
 
-    def firewall_policies(self, name: str, adom: str = None):
+    def firewall_policies(self, name: str, adom: str | None = None):
         """Retrieves all firewall policies in a policy package.
 
         Args:
@@ -322,7 +292,9 @@ class Policy_Packages(FortiManager):
 
         return self.post(method="get", params=params)
 
-    def firewall_policy_disable(self, id: int, policy_package: str, adom: str = None):
+    def firewall_policy_disable(
+        self, id: int, policy_package: str, adom: str | None = None
+    ):
         """Disables a firewall policy in a policy package.
 
         Args:
@@ -336,14 +308,14 @@ class Policy_Packages(FortiManager):
 
         params = {
             "url": f"pm/config/adom/{adom or self.api.adom}/pkg/{policy_package}/firewall/policy/{id}",
-            "data": {
-                "status": 0
-            }
+            "data": {"status": 0},
         }
 
         return self.post(method="update", params=params)
 
-    def firewall_policy_enable(self, id: int, policy_package: str, adom: str = None):
+    def firewall_policy_enable(
+        self, id: int, policy_package: str, adom: str | None = None
+    ):
         """Enables a firewall policy in a policy package.
 
         Args:
@@ -357,9 +329,7 @@ class Policy_Packages(FortiManager):
 
         params = {
             "url": f"pm/config/adom/{adom or self.api.adom}/pkg/{policy_package}/firewall/policy/{id}",
-            "data": {
-                "status": 1
-            }
+            "data": {"status": 1},
         }
 
         return self.post(method="update", params=params)

@@ -1,14 +1,12 @@
-from pyfortimanager.core.fortimanager import FortiManager
+from __future__ import annotations
+
+from ..core.fortimanager import FortiManager
 
 
 class System(FortiManager):
-    """API class for the FortiManager system.
-    """
+    """API class for the FortiManager system."""
 
-    def __init__(self, **kwargs):
-        super(System, self).__init__(**kwargs)
-
-    def custom_request(self, params: dict = None, method: str = "get"):
+    def custom_request(self, params: dict | None = None, method: str = "get"):
         """Send a custom request to the FortiManager API.
 
         Args:
@@ -19,11 +17,11 @@ class System(FortiManager):
             dict: JSON data.
         """
 
-        params = params
-
+        if params is None:
+            raise ValueError("FortiManager request parameters are required.")
         return self.post(method=method, params=params)
 
-    def firmware(self, platform: str = None, product: str = None):
+    def firmware(self, platform: str | None = None, product: str | None = None):
         """Retrieves all available firmware versions for all or a specific product line.
 
         Args:
@@ -36,11 +34,7 @@ class System(FortiManager):
 
         params = {
             "url": "/um/image/version/list",
-            "data":
-                {
-                    "platform": platform,
-                    "product": product
-                }
+            "data": {"platform": platform, "product": product},
         }
 
         return self.post(method="exec", params=params)
@@ -52,13 +46,18 @@ class System(FortiManager):
             dict: JSON data.
         """
 
-        params = {
-            "url": "/sys/ha/status"
-        }
+        params = {"url": "/sys/ha/status"}
 
         return self.post(method="get", params=params)
 
-    def proxy(self, target: list, action: str = "get", payload: object = None, resource: str = None, timeout: int = None):
+    def proxy(
+        self,
+        target: list,
+        action: str = "get",
+        payload: object = None,
+        resource: str | None = None,
+        timeout: int | None = None,
+    ):
         """Send and receive a JSON request to/from managed FortiGates. The response will be an array of data, one for each queried device.
 
         Args:
@@ -74,22 +73,20 @@ class System(FortiManager):
 
         params = {
             "url": "/sys/proxy/json",
-            "data":
-                {
-                    "target": target,
-                    "action": action,
-                    "timeout": timeout or self.api.proxy_timeout,
-                    "resource": resource
-                }
+            "data": {
+                "target": target,
+                "action": action,
+                "timeout": timeout or self.api.proxy_timeout,
+                "resource": resource,
+            },
         }
 
-        # Optional fields
         if payload:
-            params['data']['payload'] = payload
+            params["data"]["payload"] = payload
 
         return self.post(method="exec", params=params)
 
-    def reboot(self, message: str = None):
+    def reboot(self, message: str | None = None):
         """Reboots the FortiManager.
 
         Args:
@@ -99,12 +96,7 @@ class System(FortiManager):
             dict: JSON data.
         """
 
-        params = {
-            "url": "/sys/reboot",
-            "data": {
-                "message": message
-            }
-        }
+        params = {"url": "/sys/reboot", "data": {"message": message}}
 
         return self.post(method="exec", params=params)
 
@@ -115,13 +107,11 @@ class System(FortiManager):
             dict: JSON data.
         """
 
-        params = {
-            "url": "/sys/status"
-        }
+        params = {"url": "/sys/status"}
 
         return self.post(method="get", params=params)
 
-    def refresh_hitcount(self, policy_package: str, adom: str = None):
+    def refresh_hitcount(self, policy_package: str, adom: str | None = None):
         """Refreshes the hitcount of firewall policies for a specific policy package in FortiManager.
 
         Args:
@@ -134,14 +124,13 @@ class System(FortiManager):
 
         params = {
             "url": "/sys/hitcount",
-            "data": {
-                "adom": adom or self.api.adom,
-                "pkg": policy_package
-            }
+            "data": {"adom": adom or self.api.adom, "pkg": policy_package},
         }
         return self.post(method="exec", params=params)
 
-    def tasks(self, task: int = None, filter: list = None, loadsub: bool = True):
+    def tasks(
+        self, task: int | None = None, filter: list | None = None, loadsub: bool = True
+    ):
         """Retrieves all FortiManager tasks or a single task.
 
         Args:
@@ -153,19 +142,14 @@ class System(FortiManager):
             dict: JSON data.
         """
 
-        params = {
-            "url": "/task/task",
-            "filter": filter,
-            "loadsub": loadsub
-        }
+        params = {"url": "/task/task", "filter": filter, "loadsub": loadsub}
 
-        # Retrieve a single task
         if task:
-            params['url'] = f"/task/task/{task}/line"
+            params["url"] = f"/task/task/{task}/line"
 
         return self.post(method="get", params=params)
 
-    def task_result(self, task: int = None):
+    def task_result(self, task: int | None = None):
         """Returns the result of a task in FortiManager.
 
         Args:
@@ -175,11 +159,6 @@ class System(FortiManager):
             dict: JSON data.
         """
 
-        params = {
-            "url": "/sys/task/result",
-            "data": {
-                "taskid": task
-            }
-        }
+        params = {"url": "/sys/task/result", "data": {"taskid": task}}
 
         return self.post(method="exec", params=params)
