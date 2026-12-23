@@ -5,9 +5,6 @@ class System(FortiManager):
     """API class for the FortiManager system.
     """
 
-    def __init__(self, **kwargs):
-        super(System, self).__init__(**kwargs)
-
     def custom_request(self, params: dict = None, method: str = "get"):
         """Send a custom request to the FortiManager API.
 
@@ -78,7 +75,7 @@ class System(FortiManager):
                 {
                     "target": target,
                     "action": action,
-                    "timeout": timeout or self.api.proxy_timeout,
+                    "timeout": self.api._get_proxy_timeout(timeout),
                     "resource": resource
                 }
         }

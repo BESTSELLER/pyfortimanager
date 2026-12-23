@@ -5,9 +5,6 @@ class ADOMs(FortiManager):
     """API class for ADOM management.
     """
 
-    def __init__(self, **kwargs):
-        super(ADOMs, self).__init__(**kwargs)
-
     def all(self, name: str = None):
         """Retrieves all ADOMs or a single ADOM.
 

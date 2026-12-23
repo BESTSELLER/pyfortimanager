@@ -5,9 +5,6 @@ class Scripts(FortiManager):
     """API class for Scripts in the Device Manager.
     """
 
-    def __init__(self, **kwargs):
-        super(Scripts, self).__init__(**kwargs)
-
     def all(self, name: str = None, adom: str = None):
         """Retrieves a list of all scripts or a single script.
 

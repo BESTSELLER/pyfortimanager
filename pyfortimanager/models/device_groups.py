@@ -5,9 +5,6 @@ class Device_Groups(FortiManager):
     """API class for Device Groups in the Device Manager.
     """
 
-    def __init__(self, **kwargs):
-        super(Device_Groups, self).__init__(**kwargs)
-
     def all(self, name: str = None, adom: str = None):
         """Retrieves all device groups or a single device group with members.
 

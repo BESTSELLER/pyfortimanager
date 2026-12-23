@@ -5,9 +5,6 @@ class MetadataVariables(FortiManager):
     """API class for Metadata Variables in Policy & Objects.
     """
 
-    def __init__(self, **kwargs):
-        super(MetadataVariables, self).__init__(**kwargs)
-
     def all(self, name: str = None, adom: str = None):
         """Retrieves all metadata variables or a single metadata variable with members.
 

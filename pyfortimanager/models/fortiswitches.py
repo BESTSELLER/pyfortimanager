@@ -1,3 +1,5 @@
+from urllib.parse import quote
+
 from pyfortimanager.core.fortimanager import FortiManager
 
 
@@ -5,8 +7,32 @@ class FortiSwitches(FortiManager):
     """API class for FortiSwitches.
     """
 
-    def __init__(self, **kwargs):
-        super(FortiSwitches, self).__init__(**kwargs)
+    def find_on_fortigate(self, switch_id: str, fortigate: str, vdom: str = "root"):
+        """Find device-database entries by hardware serial."""
+        return self.post(
+            method="get",
+            params={
+                "url": f"/pm/config/device/{fortigate}/vdom/{vdom}/switch-controller/managed-switch",
+                "filter": ["sn", "==", switch_id],
+            },
+        )
+
+    def _device_switch(self, switch_id: str, fortigate: str, vdom: str):
+        response = self.find_on_fortigate(switch_id, fortigate, vdom)
+        if response["status"]["code"] != 0:
+            return response
+        records = response.get("data") or []
+        if isinstance(records, dict):
+            records = [records]
+        if (
+            not isinstance(records, list)
+            or len(records) != 1
+            or not isinstance(records[0], dict)
+            or records[0].get("sn") != switch_id
+            or not records[0].get("switch-id")
+        ):
+            return {"status": {"code": -1, "message": f"Missing or ambiguous switch serial {switch_id} on {fortigate}/{vdom}."}}
+        return {**response, "data": records[0]}
 
     def all(self, fortigate: str = None, vdom: str = "root", switch_id: str = None, adom: str = None):
         """Retrieves all FortiSwitches or a single FortiSwitch from a FortiGate.
@@ -35,19 +61,30 @@ class FortiSwitches(FortiManager):
             params['scope member'][0]['name'] = fortigate
             params['scope member'][0]['vdom'] = vdom
 
-            # To use switch_id, we must provide fortigate aswell.
-            if switch_id:
-                params['url'] += f"/{switch_id}"
+        response = self.post(method="get", params=params)
+        if not (fortigate and switch_id) or response["status"]["code"] != 0:
+            return response
+        entries = response.get("data") or []
+        if isinstance(entries, dict):
+            entries = [entries]
+        if not isinstance(entries, list) or not all(isinstance(entry, dict) for entry in entries):
+            return {"status": {"code": -1, "message": "Invalid managed switch inventory."}}
+        matches = [
+            entry for entry in entries
+            if entry.get("sn") == switch_id or entry.get("switch-id") == switch_id
+        ]
+        if len(matches) != 1 or not matches[0].get("switch-id"):
+            return {"status": {"code": -1, "message": f"Expected one switch with serial {switch_id} in ADOM {adom or self.api.adom} on {fortigate}; found {len(matches)}."}}
+        return {**response, "data": matches[0]}
 
-        return self.post(method="get", params=params)
-
-    def upgrade(self, fortigate: str, switch_id: str, image: str):
+    def upgrade(self, fortigate: str, switch_id: str, image: str, adom: str = None):
         """Updates the firmware of a specific FortiSwitch.
 
         Args:
             fortigate (str): Name of the FortiGate.
             switch_id (str): Serial number of the FortiSwitch.
             image (str): Support version with a build number. e.g., 6.4.12-b2060.
+            adom (str, optional): ADOM containing the FortiGate. Defaults to the client ADOM.
 
         Returns:
             dict: JSON data.
@@ -56,6 +93,7 @@ class FortiSwitches(FortiManager):
         params = {
             "url": "/um/image/upgrade/ext",
             "data": {
+                "adom": adom or self.api.adom,
                 "create_task": "enable",
                 "devices": [
                     {
@@ -109,11 +147,7 @@ class FortiSwitches(FortiManager):
             dict: JSON data.
         """
 
-        params = {
-            "url": f"/pm/config/device/{fortigate}/vdom/{vdom}/switch-controller/managed-switch/{switch_id}"
-        }
-
-        return self.post(method="get", params=params)
+        return self._device_switch(switch_id, fortigate, vdom)
 
     def interfaces_update(self, ports: list, switch_id: str, fortigate: str, vdom: str = "root"):
         """Updates all interfaces on the specified FortiSwitch.
@@ -127,8 +161,12 @@ class FortiSwitches(FortiManager):
             dict: JSON data.
         """
 
+        switch = self._device_switch(switch_id, fortigate, vdom)
+        if switch["status"]["code"] != 0:
+            return switch
+        hostname = quote(switch["data"]["switch-id"], safe="")
         params = {
-            "url": f"/pm/config/device/{fortigate}/vdom/{vdom}/switch-controller/managed-switch/{switch_id}",
+            "url": f"/pm/config/device/{fortigate}/vdom/{vdom}/switch-controller/managed-switch/{hostname}",
             "data": {
                 "ports": ports
             }
@@ -156,8 +194,8 @@ class FortiSwitches(FortiManager):
         params = {
             "url": f"/pm/config/adom/{adom or self.api.adom}/obj/fsp/managed-switch",
             "data": {
-                "switch-id": switch_id,
-                "name": name,
+                "switch-id": name,
+                "sn": switch_id,
                 "state": 2,
                 "is-model": 1,
                 "platform": platform,
@@ -194,8 +232,8 @@ class FortiSwitches(FortiManager):
         params = {
             "url": f"/pm/config/device/{fortigate}/vdom/{vdom}/switch-controller/managed-switch",
             "data": {
-                "name": name,
-                "switch-id": switch_id,
+                "switch-id": name,
+                "sn": switch_id,
             }
         }
 
@@ -220,8 +258,12 @@ class FortiSwitches(FortiManager):
             dict: JSON data.
         """
 
+        switch = self.all(fortigate=fortigate, vdom=vdom, switch_id=switch_id, adom=adom)
+        if switch["status"]["code"] != 0:
+            return switch
+        hostname = quote(switch["data"]["switch-id"], safe="")
         params = {
-            "url": f"/pm/config/adom/{adom or self.api.adom}/obj/fsp/managed-switch/{switch_id}",
+            "url": f"/pm/config/adom/{adom or self.api.adom}/obj/fsp/managed-switch/{hostname}",
             "data": {},
             "scope member": [
                 {
@@ -233,7 +275,7 @@ class FortiSwitches(FortiManager):
 
         # Optional fields
         if name:
-            params['data']['name'] = name
+            params['data']['switch-id'] = name
 
         if prefer_img_ver:
             params['data']['prefer-img-ver'] = prefer_img_ver
@@ -254,14 +296,18 @@ class FortiSwitches(FortiManager):
             dict: JSON data.
         """
 
+        switch = self._device_switch(switch_id, fortigate, vdom)
+        if switch["status"]["code"] != 0:
+            return switch
+        hostname = quote(switch["data"]["switch-id"], safe="")
         params = {
-            "url": f"/pm/config/device/{fortigate}/vdom/{vdom}/switch-controller/managed-switch/{switch_id}",
+            "url": f"/pm/config/device/{fortigate}/vdom/{vdom}/switch-controller/managed-switch/{hostname}",
             "data": {}
         }
 
         # Optional fields
         if name:
-            params['data']['name'] = name
+            params['data']['switch-id'] = name
 
         if description:
             params['data']['description'] = description
@@ -281,8 +327,12 @@ class FortiSwitches(FortiManager):
             dict: JSON data.
         """
 
+        switch = self.all(fortigate=fortigate, vdom=vdom, switch_id=switch_id, adom=adom)
+        if switch["status"]["code"] != 0:
+            return switch
+        hostname = quote(switch["data"]["switch-id"], safe="")
         params = {
-            "url": f"/pm/config/adom/{adom or self.api.adom}/obj/fsp/managed-switch/{switch_id}",
+            "url": f"/pm/config/adom/{adom or self.api.adom}/obj/fsp/managed-switch/{hostname}",
             "scope member": [
                 {
                     "name": fortigate,
@@ -305,8 +355,12 @@ class FortiSwitches(FortiManager):
             dict: JSON data.
         """
 
+        switch = self._device_switch(switch_id, fortigate, vdom)
+        if switch["status"]["code"] != 0:
+            return switch
+        hostname = quote(switch["data"]["switch-id"], safe="")
         params = {
-            "url": f"/pm/config/device/{fortigate}/vdom/{vdom}/switch-controller/managed-switch/{switch_id}"
+            "url": f"/pm/config/device/{fortigate}/vdom/{vdom}/switch-controller/managed-switch/{hostname}"
         }
 
         return self.post(method="delete", params=params)

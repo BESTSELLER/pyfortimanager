@@ -1,36 +1,24 @@
-import requests
+from typing import TYPE_CHECKING, Any, Mapping
+
+if TYPE_CHECKING:
+    from pyfortimanager.core.api import Api
 
 
-class FortiManager(object):
-    """API class for FortiManager login management and post requests.
-    """
+class FortiManager:
+    """Base class for FortiManager API resources."""
 
-    def __init__(self, api, **kwargs):
+    def __init__(self, api: "Api") -> None:
         self.api = api
-        self.base_url = f"{self.api.host}/jsonrpc"
+        self.base_url = self.api._transport.base_url
 
-    def post(self, method: str, params: dict):
-        """Sends a POST request to the FortiManager API.
+    def post(self, method: str, params: Mapping[str, Any]) -> Any:
+        """Send a JSON-RPC request to FortiManager.
 
         Args:
-            method (str): get, exec, add, set, update, delete.
-            params (dict): Payload data to send with the request.
+            method: JSON-RPC operation such as get, exec, add, set, update, or delete.
+            params: Request parameters containing the endpoint URL and its data.
 
         Returns:
-            dict: JSON data.
+            The first result object, preserving FortiManager's response structure.
         """
-
-        headers = {
-            "Authorization": f"Bearer {self.api.token}"
-        }
-
-        data = {
-            "method": method,
-            "params": [params]
-        }
-
-        response = requests.post(url=self.base_url, json=data, verify=self.api.verify, headers=headers)
-
-        # HTTP 200 OK
-        if response.status_code == 200:
-            return response.json()['result'][0]
+        return self.api._transport.post(method=method, params=params)

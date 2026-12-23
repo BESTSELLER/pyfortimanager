@@ -7,6 +7,8 @@ __pycache__/
 # Distribution / packaging
 dist/
 *.egg-info/
+build/
+.ruff_cache/
 
 # Test
 test.py

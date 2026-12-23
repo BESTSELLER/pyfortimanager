@@ -3,12 +3,47 @@ Python API client library for Fortinet's [FortiManager](https://www.fortinet.com
 
 It does not provide all endpoints or functionality available. We encourage to make a pull request with needed missing endpoints.
 
-> **Note:** This library has been built and tested for FortiManager v7.2.x.
+The JSON-RPC client targets FortiManager 7.6.x and preserves the existing resource
+methods and response objects. The endpoint methods originated from integrations on
+earlier FortiManager releases; individual endpoint and parameter combinations have
+not been exercised against a 7.6.9 appliance. Verify configuration-changing calls
+in a lab before using them in production.
 
 ## Installation
 To install run `pip install pyfortimanager`.
 
-Alternatively, you can clone the repo and run `python setup.py install`.
+The library uses `requests` at runtime. Consumers do not need to install or use `uv`.
+
+### Development
+
+This repository uses `uv` for dependency resolution, development, and builds:
+
+```shell
+uv sync --group dev
+uv run ruff check .
+uv run python -m unittest discover -s tests
+uv build
+```
+
+### Network Central compatibility
+
+The client supports ADOM-aware AP and switch firmware upgrades, switch lookup by
+hardware serial, IPsec configuration and status, and managed-switch status used
+by Network Central. Switch writes first resolve the current switch name by serial
+and return an unsuccessful operation result if its identity is ambiguous.
+
+The default `fortigates.all()` query remains scoped to the client's ADOM. Use
+`fortigates.all(all_adoms=True)` for the global device database. Callers migrating
+from Network Central's embedded client must explicitly request that global scope
+when no ADOM is selected. The standalone client's FortiGate creation request
+places `prefer_img_ver` at the request-data level; the embedded client places it
+inside `device`. Verify the desired appliance behavior before switching clients.
+Import response helpers and `FortiManagerError` from this package when switching:
+the embedded client's exception class is distinct from the standalone one.
+
+HTTP transport timeouts and managed-device proxy timeouts are separate. Set the
+HTTP read timeout longer than `proxy_timeout` when a proxy call may run for the
+full proxy timeout.
 
 ## Quick Start
 To begin, import pyfortimanager and instantiate the API.
@@ -25,7 +60,40 @@ fortimanager = pyfortimanager.api(
 )
 ```
 
-> **Note:** To generate your API token, check the Fortinet docs [here](https://docs.fortinet.com/document/fortimanager/7.2.0/new-features/47777/fortimanager-supports-authentication-token-for-api-administrators-7-2-2).
+The `api` alias remains available for compatibility; new code can use
+`pyfortimanager.Api`. Use a REST API administrator API key with bearer
+authentication. Fortinet documents this authentication mode and the JSON-RPC
+request format in its [FortiManager 7.6 API best practices guide](https://docs.fortinet.com/document/fortimanager/7.6.0/api-best-practices/140185/getting-started).
+
+The client verifies TLS certificates by default, uses a 30-second HTTP timeout,
+and retries transient failures only for JSON-RPC `get` operations. Configure
+connection options as needed:
+
+```python
+with pyfortimanager.Api(
+    host="https://fortimanager.example.com",
+    token="<api_token_from_fmg>",
+    timeout=(5, 45),
+    retries=3,
+    verify="/path/to/ca-bundle.pem",
+) as fortimanager:
+    status = fortimanager.system.status()
+```
+
+The client closes its own HTTP session when leaving the context. A session passed
+through the `session` argument remains caller-owned. Set `verify=False` only when
+you understand and accept the TLS security risk.
+
+Transport failures raise `FortiManagerConnectionError`; non-success HTTP responses
+raise `FortiManagerHTTPError`; invalid JSON-RPC responses raise
+`FortiManagerProtocolError`; and JSON-RPC envelope errors raise
+`FortiManagerAPIError`. FortiManager operation-level results retain their original
+`status` object, so callers can continue checking `result["status"]["code"]`.
+
+Fortinet recommends HTTPS, bearer API keys for REST API administrators, checking
+HTTP status codes, and bounded exponential retry behavior. See the [7.6 API best
+practices](https://docs.fortinet.com/document/fortimanager/7.6.0/api-best-practices/889159/best-practices)
+and [FortiManager 7.6.9 release notes](https://docs.fortinet.com/document/fortimanager/7.6.9/release-notes/723553).
 
 ## Examples
 ### List all FortiGates.

@@ -5,9 +5,6 @@ class RADIUS_Servers(FortiManager):
     """API class for the RADIUS Servers in Policy & Objects.
     """
 
-    def __init__(self, **kwargs):
-        super(RADIUS_Servers, self).__init__(**kwargs)
-
     def all(self, name: str = None, adom: str = None):
         """Retrieves all RADIUS servers or a single RADIUS server.
 

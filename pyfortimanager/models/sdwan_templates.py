@@ -5,9 +5,6 @@ class SDWAN_Templates(FortiManager):
     """API class for SD-WAN Templates in the Device Manager.
     """
 
-    def __init__(self, **kwargs):
-        super(SDWAN_Templates, self).__init__(**kwargs)
-
     def all(self, name: str = None, adom: str = None):
         """Retrieves all SD-WAN templates or a single SD-WAN template with members.
 

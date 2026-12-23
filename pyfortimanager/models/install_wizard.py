@@ -5,9 +5,6 @@ class Install_Wizard(FortiManager):
     """API class for the Install Wizard.
     """
 
-    def __init__(self, **kwargs):
-        super(Install_Wizard, self).__init__(**kwargs)
-
     def device_settings(self, fortigate: str, vdom: str = "root", adom: str = None):
         """Installs the device settings on a FortiGate.
 

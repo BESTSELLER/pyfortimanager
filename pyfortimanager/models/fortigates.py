@@ -5,22 +5,23 @@ class FortiGates(FortiManager):
     """API class for FortiGates.
     """
 
-    def __init__(self, **kwargs):
-        super(FortiGates, self).__init__(**kwargs)
-
-    def all(self, fortigate: str = None, adom: str = None):
+    def all(self, fortigate: str = None, adom: str = None, *, all_adoms: bool = False):
         """Retrieves all FortiGates or a single FortiGate.
 
         Args:
             name (str): Name of a specific FortiGate.
             adom (str): Name of the ADOM. Defaults to the ADOM set when the API was instantiated.
+            all_adoms (bool): Query the global device database rather than one ADOM.
 
         Returns:
             dict: JSON data.
         """
 
+        if all_adoms and adom is not None:
+            raise ValueError("all_adoms cannot be combined with an ADOM")
+        url = "/dvmdb/device" if all_adoms else f"/dvmdb/adom/{adom or self.api.adom}/device"
         params = {
-            "url": f"/dvmdb/adom/{adom or self.api.adom}/device",
+            "url": url,
             "option": [
                 "get meta"
             ]
@@ -103,9 +104,23 @@ class FortiGates(FortiManager):
 
         # Retrieve a single interface
         if interface:
-            params['url'] = f"/{interface}"
+            params['url'] += f"/{interface}"
 
         return self.post(method="get", params=params)
+
+    def ipsec_phase1_interfaces(self, fortigate: str, vdom: str = "root"):
+        """Retrieve configured IPsec phase 1 interfaces for a FortiGate VDOM."""
+        return self.post(
+            method="get",
+            params={"url": f"/pm/config/device/{fortigate}/vdom/{vdom}/vpn/ipsec/phase1-interface"},
+        )
+
+    def ipsec_phase2_interfaces(self, fortigate: str, vdom: str = "root"):
+        """Retrieve configured IPsec phase 2 interfaces for a FortiGate VDOM."""
+        return self.post(
+            method="get",
+            params={"url": f"/pm/config/device/{fortigate}/vdom/{vdom}/vpn/ipsec/phase2-interface"},
+        )
 
     def add(self, serial: str, mr: int, os_ver: int, name: str = None, mgmt_mode: str = "fmg", os_type: str = "fos", adm_usr: str = None, adm_pass: str = None, description: str = None, meta_fields: dict = None, flags: int = 67371040, prefer_img_ver: str = None, adom: str = None, branch_pt: int = None, build: int = None):
         """Adds a new FortiGate as a model device in FortiManager.
@@ -161,12 +176,12 @@ class FortiGates(FortiManager):
             params['data']['device']['meta fields'] = meta_fields
 
         if prefer_img_ver:
-            params['data']['device']['prefer_img_ver'] = prefer_img_ver
+            params['data']['prefer_img_ver'] = prefer_img_ver
         
-        if branch_pt:
+        if branch_pt is not None:
             params['data']['device']['branch_pt'] = branch_pt
 
-        if build:
+        if build is not None:
             params['data']['device']['build'] = build
 
         return self.post(method="exec", params=params)
@@ -210,10 +225,10 @@ class FortiGates(FortiManager):
         if ip:
             params['data']['ip'] = ip
 
-        if latitude:
+        if latitude is not None:
             params['data']['latitude'] = latitude
 
-        if longitude:
+        if longitude is not None:
             params['data']['longitude'] = longitude
 
         if name:

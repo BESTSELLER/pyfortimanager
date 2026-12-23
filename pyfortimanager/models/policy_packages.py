@@ -5,9 +5,6 @@ class Policy_Packages(FortiManager):
     """API class for Policy Packages in Policy & Objects.
     """
 
-    def __init__(self, **kwargs):
-        super(Policy_Packages, self).__init__(**kwargs)
-
     def all(self, name: str = None, adom: str = None):
         """Retrieves all policy packages or a single policy package with members.
 

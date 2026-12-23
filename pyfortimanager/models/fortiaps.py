@@ -5,9 +5,6 @@ class FortiAPs(FortiManager):
     """API class for FortiAPs.
     """
 
-    def __init__(self, **kwargs):
-        super(FortiAPs, self).__init__(**kwargs)
-
     def all(self, fortigate: str = None, vdom: str = "root", wtp_id: str = None, adom: str = None):
         """Retrieves all FortiAPs or a single FortiAP from a FortiGate.
 
@@ -66,13 +63,14 @@ class FortiAPs(FortiManager):
 
         return self.post(method="get", params={"url": url})
 
-    def upgrade(self, fortigate: str, wtp_id: str, image: str):
+    def upgrade(self, fortigate: str, wtp_id: str, image: str, adom: str = None):
         """Updates the firmware of a specific FortiAP.
 
         Args:
             fortigate (str): Name of the FortiGate.
             wtp_id (str): Serial number of the FortiAP.
             image (str): Support version with a build number. e.g., 6.4.12-b2060.
+            adom (str, optional): ADOM containing the FortiGate. Defaults to the client ADOM.
 
         Returns:
             dict: JSON data.
@@ -81,6 +79,7 @@ class FortiAPs(FortiManager):
         params = {
             "url": "/um/image/upgrade/ext",
             "data": {
+                "adom": adom or self.api.adom,
                 "create_task": "enable",
                 "devices": [
                     {
