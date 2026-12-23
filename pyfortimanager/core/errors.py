@@ -34,5 +34,5 @@ class FortiManagerAPIError(FortiManagerError):
     ) -> None:
         self.code = code
         self.message = message
-        self.response = response
         super().__init__(f"FortiManager API error {code}: {message}")
+        self.response = response

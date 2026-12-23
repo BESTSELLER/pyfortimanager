@@ -9,7 +9,6 @@ from pyfortimanager.core.auth import BearerTokenAuth
 from pyfortimanager.core.errors import (
     FortiManagerAPIError,
     FortiManagerConnectionError,
-    FortiManagerError,
     FortiManagerHTTPError,
     FortiManagerProtocolError,
 )
@@ -89,7 +88,7 @@ class FortiManagerTransport:
                     timeout=self.timeout,
                     verify=self.verify,
                 )
-            except FortiManagerError as error:
+            except requests.RequestException as error:
                 if attempt < attempts:
                     self._wait_before_retry(attempt)
                     continue
@@ -151,5 +150,7 @@ class FortiManagerTransport:
         try:
             read_status(result)
         except requests.RequestException as error:
-            raise FortiManagerProtocolError("FortiManager response has an invalid status") from error
+            raise FortiManagerProtocolError(
+                "FortiManager response has an invalid status"
+            ) from error
         return result

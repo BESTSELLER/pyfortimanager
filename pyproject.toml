@@ -1,29 +1,25 @@
 [build-system]
-requires = ["hatchling>=1.27"]
+requires = ["hatchling>=1.33.0"]
 build-backend = "hatchling.build"
 
 [project]
 name = "pyfortimanager"
-version = "2.4.0"
+version = "4.0.0"
 description = "Python API client library for Fortinet's FortiManager"
 readme = "README.md"
-requires-python = ">=3.8,<4"
+requires-python = ">=3.14"
 license = "Apache-2.0"
 keywords = ["fortinet", "fortimanager"]
-authors = [{ name = "Rasmus Thing", email = "network@bestseller.com" }]
+authors = [{ name = "Lasse Plougstrup", email = "network@bestseller.com" }]
 classifiers = [
     "Intended Audience :: Developers",
     "License :: OSI Approved :: Apache Software License",
     "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.8",
-    "Programming Language :: Python :: 3.9",
-    "Programming Language :: Python :: 3.10",
-    "Programming Language :: Python :: 3.11",
-    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.14",
     "Programming Language :: Python :: 3 :: Only",
 ]
-dependencies = ["requests>=2.32.4,<3"]
+dependencies = ["requests>=2.34.2,<3"]
 
 [project.urls]
 Homepage = "https://github.com/BESTSELLER/pyfortimanager"
@@ -31,14 +27,14 @@ Repository = "https://github.com/BESTSELLER/pyfortimanager"
 Issues = "https://github.com/BESTSELLER/pyfortimanager/issues"
 
 [dependency-groups]
-dev = ["ruff>=0.14,<1"]
+dev = ["ruff>=0.17.8,<1"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["pyfortimanager"]
 
 [tool.ruff]
 line-length = 100
-target-version = "py38"
+target-version = "py314"
 
 [tool.ruff.lint]
 select = ["E4", "E7", "E9", "F", "I"]

@@ -24,13 +24,13 @@ jobs:
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           version: "0.13.11"
-          python-version: "3.11"
+          python-version: "3.14"
 
       - name: Verify release tag
         env:
           RELEASE_TAG: ${{ github.event.release.tag_name }}
         run: |
-          uv run --no-project --python 3.11 python - <<'PY'
+          uv run --no-project --python 3.14 python - <<'PY'
           import os
           import tomllib
           from pathlib import Path
